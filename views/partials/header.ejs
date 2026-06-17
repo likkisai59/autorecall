@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> | <%= shopName %></title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<% if (typeof userName !== 'undefined' && userName) { %>
+<nav class="navbar">
+  <div class="nav-brand">🔧 <%= shopName %></div>
+  <ul class="nav-links">
+    <li><a href="/dashboard"  class="<%= title==='Dashboard' ? 'active':'' %>">Dashboard</a></li>
+    <li><a href="/customers"  class="<%= title==='Customers'  ? 'active':'' %>">Customers</a></li>
+    <li><a href="/vehicles"   class="<%= title==='Vehicles'   ? 'active':'' %>">Vehicles</a></li>
+    <li><a href="/sms/promotions" class="<%= title==='SMS'   ? 'active':'' %>">SMS</a></li>
+  </ul>
+  <div class="nav-user">
+    <span>👤 <%= userName %></span>
+    <a href="/auth/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>
+<% } %>
+<main class="container">

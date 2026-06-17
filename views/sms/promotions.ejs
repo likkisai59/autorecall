@@ -1,0 +1,116 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>📱 SMS Centre</h2>
+</div>
+
+<div class="sms-grid">
+  <!-- Compose Panel -->
+  <div class="form-card">
+    <h3>✉️ Send Promotional SMS</h3>
+    <p class="hint">Select customers and type your message. SMS sends immediately.</p>
+
+    <form action="/sms/promotions/send" method="POST" id="smsForm">
+      <div class="form-group">
+        <label>Select Customers <span class="required">*</span></label>
+        <div class="customer-select-actions">
+          <button type="button" class="btn btn-sm" onclick="selectAll()">Select All</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="deselectAll()">Deselect All</button>
+        </div>
+        <div class="customer-checklist">
+          <% if (customers.length === 0) { %>
+            <p class="empty-state">No customers with vehicles found.</p>
+          <% } else { %>
+            <% customers.forEach(function(c){ %>
+            <label class="check-item">
+              <input type="checkbox" name="customer_ids" value="<%= c.id %>" class="cust-checkbox"/>
+              <span><strong><%= c.first_name %> <%= c.last_name %></strong> — <%= c.phone %></span>
+            </label>
+            <% }); %>
+          <% } %>
+        </div>
+        <div class="selected-count">Selected: <span id="selectedCount">0</span></div>
+      </div>
+
+      <div class="form-group">
+        <label for="message">Message <span class="required">*</span></label>
+        <textarea id="message" name="message" rows="5" maxlength="160"
+                  placeholder="Hi, this is [Shop Name]. We have a special offer this month…"
+                  oninput="updateCount()"></textarea>
+        <small><span id="charCount">0</span>/160 characters (1 SMS)</small>
+      </div>
+
+      <div class="form-group">
+        <label>Quick Templates</label>
+        <div class="template-btns">
+          <button type="button" class="btn btn-sm btn-outline" onclick="useTemplate('service')">Service Due</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="useTemplate('promo')">Special Offer</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="useTemplate('winter')">Winter Check</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"
+                onclick="return confirm('Send SMS to all selected customers?')">
+          📤 Send SMS
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- SMS Log Panel -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 SMS History <small>(<%= total %> total)</small></h3>
+    </div>
+    <% if (logs.length === 0) { %>
+      <p class="empty-state">No SMS sent yet.</p>
+    <% } else { %>
+    <table class="table table-compact">
+      <thead>
+        <tr><th>Date</th><th>To</th><th>Type</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% logs.forEach(function(s){ %>
+        <tr>
+          <td><%= new Date(s.sent_at).toLocaleDateString('en-NZ') %><br/>
+              <small><%= new Date(s.sent_at).toLocaleTimeString('en-NZ',{hour:'2-digit',minute:'2-digit'}) %></small>
+          </td>
+          <td><%= s.first_name ? s.first_name+' '+s.last_name : s.phone_number %></td>
+          <td><span class="badge badge-<%= s.sms_type %>"><%= s.sms_type.replace(/_/g,' ') %></span></td>
+          <td><span class="status-<%= s.status %>"><%= s.status %></span></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<script>
+function selectAll()   { document.querySelectorAll('.cust-checkbox').forEach(c => c.checked = true);  updateSelectedCount(); }
+function deselectAll() { document.querySelectorAll('.cust-checkbox').forEach(c => c.checked = false); updateSelectedCount(); }
+function updateSelectedCount() {
+  document.getElementById('selectedCount').textContent =
+    document.querySelectorAll('.cust-checkbox:checked').length;
+}
+document.querySelectorAll('.cust-checkbox').forEach(c => c.addEventListener('change', updateSelectedCount));
+
+function updateCount() {
+  const len = document.getElementById('message').value.length;
+  document.getElementById('charCount').textContent = len;
+}
+
+const templates = {
+  service: 'Hi [Name], your vehicle is due for a service. Call us at [Phone] to book an appointment. Thanks, <%= shopName %>!',
+  promo:   'Hi [Name], <%= shopName %> has a special offer this month — 20% off WOF inspections! Call us to book. Limited spots.',
+  winter:  'Hi [Name], winter is here! Get your vehicle winter-ready with a full check at <%= shopName %>. Call us to book today.'
+};
+function useTemplate(key) {
+  document.getElementById('message').value = templates[key];
+  updateCount();
+}
+</script>
+
+<%- include('../partials/footer') %>

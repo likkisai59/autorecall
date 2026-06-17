@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | AutoRecall</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body class="login-page">
+<div class="login-card">
+  <div class="login-logo">🔧</div>
+  <h1>AutoRecall</h1>
+  <p class="login-sub">Mechanic Shop Management</p>
+
+  <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+    <% errors.forEach(function(e){ %>
+      <div class="alert alert-error"><span>⚠️</span> <%= e %></div>
+    <% }); %>
+  <% } %>
+  <% if (typeof success !== 'undefined' && success.length > 0) { %>
+    <% success.forEach(function(s){ %>
+      <div class="alert alert-success"><span>✅</span> <%= s %></div>
+    <% }); %>
+  <% } %>
+
+  <form action="/auth/login" method="POST" class="login-form">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="admin@mechshop.com" required autofocus/>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="••••••••" required/>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full">Login</button>
+  </form>
+  <p style="text-align:center; margin-top:1rem; font-size:.9rem;">
+    Don't have an account? <a href="/auth/register">Register here</a>
+  </p>
+</div>
+</body>
+</html>

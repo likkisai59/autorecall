@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+<%- include('../partials/alerts') %>
+
+<div class="page-header">
+  <h2>👥 Customers</h2>
+  <a href="/customers/add" class="btn btn-primary">+ Add Customer</a>
+</div>
+
+<form action="/customers" method="GET" class="search-form">
+  <input type="text" name="q" value="<%= search %>" placeholder="Search by name, phone or email…"/>
+  <button type="submit" class="btn">Search</button>
+  <% if (search) { %><a href="/customers" class="btn btn-outline">Clear</a><% } %>
+</form>
+
+<% if (customers.length === 0) { %>
+  <p class="empty-state">No customers found. <a href="/customers/add">Add one →</a></p>
+<% } else { %>
+<table class="table">
+  <thead>
+    <tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    <% customers.forEach(function(c, i){ %>
+    <tr>
+      <td><%= i + 1 %></td>
+      <td><a href="/customers/<%= c.id %>"><strong><%= c.first_name %> <%= c.last_name %></strong></a></td>
+      <td><%= c.phone %></td>
+      <td><%= c.email || '—' %></td>
+      <td><%= c.address ? c.address.substring(0,40) + (c.address.length>40?'…':'') : '—' %></td>
+      <td class="actions">
+        <a href="/customers/<%= c.id %>"       class="btn btn-sm">View</a>
+        <a href="/customers/<%= c.id %>/edit"  class="btn btn-sm btn-warning">Edit</a>
+        <form action="/customers/<%= c.id %>?_method=DELETE" method="POST" style="display:inline"
+              onsubmit="return confirm('Delete this customer and all their vehicles?')">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+<p class="table-count"><%= customers.length %> customer(s) found</p>
+<% } %>
+
+<%- include('../partials/footer') %>
